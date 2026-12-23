@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"math/rand/v2"
@@ -60,7 +61,8 @@ type benchResult struct {
 	LoadAfter     string    `json:"load_average_after"`
 	ValueBytes    int       `json:"value_bytes"`
 	SecondsPerRun float64   `json:"seconds_per_run"`
-	DiskSyncMs    []float64 `json:"disk_sync_ms"` // Single small write plus sync, sorted.
+	DiskSyncMs    []float64 `json:"disk_sync_ms"`        // One small write plus sync, sorted.
+	SharedSyncMs  []float64 `json:"shared_disk_sync_ms"` // The same with three files at once, as in a local cluster.
 	Setups        []setup   `json:"setups"`
 	Samples       []sample  `json:"samples"`
 	FailoverMs    []float64 `json:"failover_ms"` // In trial order.
@@ -86,6 +88,9 @@ func runBench(args []string) error {
 	}
 	r := benchResult{Meta: meta.Collect(), ValueBytes: valueSize, SecondsPerRun: length.Seconds(), Setups: setups}
 	if r.DiskSyncMs, err = timeDiskSync(filepath.Join(dir, "probe")); err != nil {
+		return err
+	}
+	if r.SharedSyncMs, err = timeSharedSync(dir, 3); err != nil {
 		return err
 	}
 	for repeat := range *repeats {
@@ -136,7 +141,7 @@ func load(c *cluster.Cluster, st setup, clients int, length time.Duration) sampl
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	var all []float64
-	errors := 0
+	failures := 0
 	begin := time.Now().Add(warmUp)
 	end := begin.Add(length)
 	value := strings.Repeat("v", valueSize)
@@ -163,14 +168,14 @@ func load(c *cluster.Cluster, st setup, clients int, length time.Duration) sampl
 			}
 			mu.Lock()
 			all = append(all, mine...)
-			errors += failed
+			failures += failed
 			mu.Unlock()
 		})
 	}
 	wg.Wait()
 	slices.Sort(all)
 	return sample{
-		Setup: st.Name, Clients: clients, Operations: len(all), Errors: errors,
+		Setup: st.Name, Clients: clients, Operations: len(all), Errors: failures,
 		PerSecond: float64(len(all)) / length.Seconds(),
 		P50:       percentile(all, 0.50), P95: percentile(all, 0.95), P99: percentile(all, 0.99), Max: percentile(all, 1),
 	}
@@ -235,6 +240,22 @@ func timeDiskSync(path string) ([]float64, error) {
 	}
 	slices.Sort(times)
 	return times, nil
+}
+
+// timeSharedSync does the same with several files at once.
+func timeSharedSync(dir string, files int) ([]float64, error) {
+	results := make([][]float64, files)
+	errs := make([]error, files)
+	var wg sync.WaitGroup
+	for i := range files {
+		wg.Go(func() {
+			results[i], errs[i] = timeDiskSync(filepath.Join(dir, fmt.Sprint("shared", i)))
+		})
+	}
+	wg.Wait()
+	all := slices.Concat(results...)
+	slices.Sort(all)
+	return all, errors.Join(errs...)
 }
 
 func milliseconds(d time.Duration) float64 {

@@ -59,6 +59,7 @@ type benchmark struct {
 	Meta       machine
 	LoadAfter  string    `json:"load_average_after"`
 	DiskSyncMs []float64 `json:"disk_sync_ms"`
+	SharedMs   []float64 `json:"shared_disk_sync_ms"`
 	Setups     []struct{ Name string }
 	Samples    []struct {
 		Setup     string
@@ -249,8 +250,9 @@ func benchTable(b benchmark) string {
 	}
 	repeats := len(b.Samples) / len(rows)
 	return table([]string{"Setup", "Clients", "Operations per second", "p50 ms", "p99 ms"}, rows) +
-		fmt.Sprintf("\n\nMedian of %d runs (lowest to highest). %d failed operations. One small write plus sync on this disk alone: median %.1f ms, p99 %.1f ms. %s After: %s.",
-			repeats, errors, b.DiskSyncMs[len(b.DiskSyncMs)/2], b.DiskSyncMs[len(b.DiskSyncMs)*99/100], b.Meta, b.LoadAfter)
+		fmt.Sprintf("\n\nMedian of %d runs (lowest to highest). %d failed operations. One small write plus sync on this disk alone: median %.1f ms, p99 %.1f ms. The same with three files at once: median %.1f ms, p99 %.1f ms. %s After: %s.",
+			repeats, errors, b.DiskSyncMs[len(b.DiskSyncMs)/2], b.DiskSyncMs[len(b.DiskSyncMs)*99/100],
+			b.SharedMs[len(b.SharedMs)/2], b.SharedMs[len(b.SharedMs)*99/100], b.Meta, b.LoadAfter)
 }
 
 func benchShort(b benchmark) string {
