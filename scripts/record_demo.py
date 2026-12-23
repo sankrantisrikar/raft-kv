@@ -25,7 +25,7 @@ from playwright.sync_api import sync_playwright
 from scripts.running import READY, ROOT, running_demo
 
 MEDIA, REPLAY = ROOT / "docs" / "media", ROOT / "docs" / "demo"
-SIZE = {"width": 1280, "height": 960}
+SIZE = {"width": 1280, "height": 1120}
 STEPS = 8
 READ_SECONDS = {1: 8, 2: 8, 3: 11, 4: 9, 5: 11, 6: 11, 7: 4, 8: 9}
 CODE = ["raft", "kv", "storage", "replica", "sim", "server", "client", "cluster", "demo", "web", "results", "cmd"]
@@ -69,7 +69,7 @@ def encode(video: Path) -> None:
     subprocess.run([*quiet, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "24",
                     "-movflags", "+faststart", str(MEDIA / "demo.mp4")], check=True)
     subprocess.run([*quiet, "-vf",
-                    "fps=4,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];"
+                    "fps=2,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];"
                     "[b][p]paletteuse=dither=none:diff_mode=rectangle", str(MEDIA / "demo.gif")], check=True)
 
 
