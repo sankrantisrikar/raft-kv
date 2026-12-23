@@ -3,16 +3,12 @@ package sim
 import (
 	"fmt"
 
-	"github.com/anishathalye/porcupine"
 	"github.com/sankrantisrikar/raft-kv/kv"
 	"github.com/sankrantisrikar/raft-kv/raft"
 	"github.com/sankrantisrikar/raft-kv/replica"
 )
 
-const (
-	clientTimeout = 120 * ms
-	maxAttempts   = 12
-)
+const maxAttempts = 12
 
 // client sends one operation at a time and retries it with the same number.
 type client struct {
@@ -60,7 +56,7 @@ func (s *Sim) sendRequest(c *client) {
 	target, request := c.target, &replica.Request{Ticket: ticketFor(c), Command: c.current}
 	s.record(Event{Kind: "request", Node: target, Client: c.id, Text: describe(c.current)})
 	s.transmit(func() { s.handle(target, replica.Input{Request: request}) })
-	s.after(clientTimeout, func() {
+	s.after(s.cfg.Patience, func() {
 		if c.seq == seq && c.attempts == attempt {
 			c.target = s.randomNode()
 			s.retry(c)
@@ -74,11 +70,7 @@ func (s *Sim) retry(c *client) {
 		return
 	}
 	s.stats.Unknown++
-	if c.current.Op != kv.Get { // A read without an answer says nothing.
-		s.history = append(s.history, porcupine.Operation{
-			ClientId: int(c.id), Input: c.current, Call: c.called, Output: outcome{}, Return: unknownReturn,
-		})
-	}
+	s.history.GaveUp(c.current, c.called)
 	s.finish(c)
 }
 
@@ -106,10 +98,7 @@ func (s *Sim) receiveAnswer(ticket uint64, from raft.NodeID, r replica.Response)
 	if c.current.Op == kv.Get {
 		c.lastRead[c.current.Key] = r.Result.Value
 	}
-	s.history = append(s.history, porcupine.Operation{
-		ClientId: int(c.id), Input: c.current, Call: c.called,
-		Output: outcome{Known: true, Result: r.Result}, Return: s.tick(),
-	})
+	s.history.Answered(c.current, c.called, s.tick(), r.Result)
 	s.finish(c)
 }
 

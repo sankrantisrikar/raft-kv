@@ -10,6 +10,8 @@ var commands = []struct {
 	name, about string
 	run         func(args []string) error
 }{
+	{"serve", "run one node", runServe},
+	{"do", "run one operation: get k, put k v, append k v, cas k old new", runDo},
 	{"sim", "run the simulator on one or many seeds", runSim},
 }
 

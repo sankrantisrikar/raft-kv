@@ -10,7 +10,7 @@ import (
 	"maps"
 	"math/rand/v2"
 
-	"github.com/anishathalye/porcupine"
+	"github.com/sankrantisrikar/raft-kv/lincheck"
 	"github.com/sankrantisrikar/raft-kv/raft"
 	"github.com/sankrantisrikar/raft-kv/replica"
 )
@@ -36,6 +36,7 @@ type Config struct {
 	Slow      float64 // Chance of a long delay, which reorders messages.
 	FaultGap  int64   // Average time between crashes and partitions.
 	MaxBatch  int     // Entries per append message.
+	Patience  int64   // How long a client waits for an answer before it asks another node.
 
 	Script func(*Sim)  // If set, it replaces the random faults and operations.
 	Record func(Event) // If set, it receives every event.
@@ -57,6 +58,7 @@ func RandomConfig(seed uint64) Config {
 		Slow:      pick(0, 0.05, 0.2),
 		FaultGap:  int64(pick(80, 200, 500)) * ms,
 		MaxBatch:  int(pick(1, 3, 64)),
+		Patience:  int64(pick(120, 400, 1500)) * ms,
 	}
 }
 
@@ -69,6 +71,7 @@ type Stats struct {
 	Crashes      int `json:"crashes"`
 	CrashesMidIO int `json:"crashes_mid_io"`
 	Partitions   int `json:"partitions"`
+	Pauses       int `json:"pauses"`
 	Leaders      int `json:"leaders"`
 	Committed    int `json:"committed"`
 	Overwritten  int `json:"overwritten"`
@@ -114,6 +117,7 @@ type node struct {
 	inbox   []replica.Input
 	crashIn int // Dies at this many disk or send steps from now. 0 means not planned.
 	dying   bool
+	paused  int64 // The process does nothing until this time. Its inbox fills up.
 }
 
 // Sim is one running simulation.
@@ -128,7 +132,7 @@ type Sim struct {
 	blocked map[[2]raft.NodeID]bool
 	clients []*client
 	checker *checker
-	history []porcupine.Operation
+	history lincheck.History
 	stats   Stats
 	healed  bool
 	failure error
@@ -218,11 +222,13 @@ func (s *Sim) finalChecks() error {
 			return violated("equal stores", "nodes 1 and %d hold different data after recovery", n.id)
 		}
 	}
-	undecided, err := checkHistory(s.history)
-	if undecided {
+	switch s.history.Check() {
+	case lincheck.Undecided:
 		s.stats.Undecided++
+	case lincheck.Broken:
+		return violated("linearizability", "no order of the %d client operations explains the answers", s.history.Len())
 	}
-	return err
+	return nil
 }
 
 // handle puts an input into the node's inbox. Inputs that arrive close together are handled
@@ -235,7 +241,7 @@ func (s *Sim) handle(id raft.NodeID, in replica.Input) {
 	n.inbox = append(n.inbox, in)
 	if len(n.inbox) == 1 {
 		current := n.replica
-		s.after(s.between(0, 300*us), func() {
+		s.after(max(s.between(0, 300*us), n.paused-s.now), func() {
 			if n.replica == current {
 				s.runBatch(n)
 			}
@@ -294,7 +300,7 @@ func (s *Sim) restart(n *node) {
 
 func (s *Sim) crash(n *node) {
 	n.disk.crash(s.rng)
-	n.replica, n.inbox, n.crashIn, n.dying = nil, nil, 0, false
+	n.replica, n.inbox, n.crashIn, n.dying, n.paused = nil, nil, 0, false, 0
 	s.stats.Crashes++
 	s.record(Event{Kind: "crash", Node: n.id})
 }
@@ -433,4 +439,3 @@ func (q *eventQueue) Pop() any {
 	*q = old[:len(old)-1]
 	return last
 }
-

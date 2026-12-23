@@ -61,6 +61,7 @@ func (s *Stats) add(o Stats) {
 	s.Crashes += o.Crashes
 	s.CrashesMidIO += o.CrashesMidIO
 	s.Partitions += o.Partitions
+	s.Pauses += o.Pauses
 	s.Leaders += o.Leaders
 	s.Committed += o.Committed
 	s.Overwritten += o.Overwritten

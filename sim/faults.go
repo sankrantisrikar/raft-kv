@@ -11,7 +11,7 @@ func (s *Sim) injectFaults() {
 	if leader := s.leaderNode(); leader != nil && s.rng.IntN(2) == 0 {
 		target = leader // Faults at the leader do the most harm.
 	}
-	switch s.rng.IntN(6) {
+	switch s.rng.IntN(7) {
 	case 0:
 		if target.replica != nil {
 			s.crash(target)
@@ -25,6 +25,8 @@ func (s *Sim) injectFaults() {
 		s.splitInTwo()
 	case 5:
 		s.blockOneWay(target.id, s.randomNode())
+	case 6:
+		s.pause(target)
 	}
 	s.after(s.between(s.cfg.FaultGap/2, s.cfg.FaultGap*3/2), s.injectFaults)
 }
@@ -52,6 +54,17 @@ func (s *Sim) restartLater(n *node) {
 			s.restartLater(n)
 		}
 	})
+}
+
+// pause freezes a process, as a long garbage collection or a busy machine would. When it
+// wakes up, it handles everything that arrived as one batch.
+func (s *Sim) pause(n *node) {
+	if n.replica == nil {
+		return
+	}
+	s.stats.Pauses++
+	n.paused = s.now + s.between(20*ms, 700*ms)
+	s.record(Event{Kind: "pause", Node: n.id})
 }
 
 func (s *Sim) isolate(id raft.NodeID) {
