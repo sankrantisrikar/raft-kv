@@ -1,6 +1,10 @@
 package sim
 
-import "github.com/sankrantisrikar/raft-kv/raft"
+import (
+	"fmt"
+
+	"github.com/sankrantisrikar/raft-kv/raft"
+)
 
 // injectFaults breaks one thing and plans the next fault.
 func (s *Sim) injectFaults() {
@@ -94,7 +98,7 @@ func (s *Sim) partition(cut func(from, to raft.NodeID) bool) {
 			}
 		}
 	}
-	s.record(Event{Kind: "partition", Text: s.describeLinks()})
+	s.record(Event{Kind: "partition", Text: s.describeLinks(), Blocked: s.blockedLinks()})
 	current := s.stats.Partitions
 	if s.cfg.Script == nil {
 		s.after(s.between(50*ms, 1000*ms), func() {
@@ -122,15 +126,23 @@ func (s *Sim) healEverything() {
 	}
 }
 
-// describeLinks lists the blocked links in a fixed order.
-func (s *Sim) describeLinks() string {
-	text := "blocked:"
+// blockedLinks lists the cut links in a fixed order.
+func (s *Sim) blockedLinks() [][2]raft.NodeID {
+	var links [][2]raft.NodeID
 	for _, a := range s.nodeIDs() {
 		for _, b := range s.nodeIDs() {
 			if s.blocked[[2]raft.NodeID{a, b}] {
-				text += " " + string(rune('0'+a)) + ">" + string(rune('0'+b))
+				links = append(links, [2]raft.NodeID{a, b})
 			}
 		}
+	}
+	return links
+}
+
+func (s *Sim) describeLinks() string {
+	text := "blocked:"
+	for _, link := range s.blockedLinks() {
+		text += fmt.Sprintf(" %d>%d", link[0], link[1])
 	}
 	return text
 }

@@ -78,7 +78,13 @@ func run(seeds int, out, only string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(out, append(text, '\n'), 0o644)
+	if err := os.WriteFile(out, append(text, '\n'), 0o644); err != nil {
+		return err
+	}
+	if survivors > 0 {
+		return fmt.Errorf("%d bugs were not found", survivors)
+	}
+	return nil
 }
 
 func show(o outcome) {

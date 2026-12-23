@@ -10,6 +10,7 @@ var commands = []struct {
 	name, about string
 	run         func(args []string) error
 }{
+	{"demo", "open the demo page with a real cluster behind it", runDemo},
 	{"serve", "run one node", runServe},
 	{"do", "run one operation: get k, put k v, append k v, cas k old new", runDo},
 	{"bench", "measure a real cluster on this machine", runBench},

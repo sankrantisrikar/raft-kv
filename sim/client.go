@@ -65,7 +65,7 @@ func (s *Sim) sendRequest(c *client) {
 }
 
 func (s *Sim) retry(c *client) {
-	if c.attempts < maxAttempts || s.now >= s.cfg.Duration {
+	if c.attempts < maxAttempts || s.now >= s.cfg.Duration || s.cfg.Script != nil {
 		s.sendRequest(c)
 		return
 	}
@@ -81,6 +81,7 @@ func (s *Sim) receiveAnswer(ticket uint64, from raft.NodeID, r replica.Response)
 		return
 	}
 	if r.Status != replica.Done {
+		s.record(Event{Kind: "retry", Node: from, Client: c.id, Text: describe(c.current)})
 		c.target = r.Leader
 		if r.Leader == raft.None || r.Leader == from {
 			c.target = s.randomNode()

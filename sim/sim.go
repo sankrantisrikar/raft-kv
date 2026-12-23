@@ -90,6 +90,9 @@ type Event struct {
 	Text   string
 	Value  string
 	OK     bool
+
+	Blocked [][2]raft.NodeID // For a partition.
+	State   *replica.Replica // For a state event. Not part of the text.
 }
 
 func (e Event) String() string {
@@ -404,7 +407,7 @@ func (s *Sim) record(e Event) {
 func (s *Sim) recordState(n *node) {
 	if s.cfg.Record != nil {
 		r := n.replica
-		s.record(Event{Kind: "state", Node: n.id, Text: fmt.Sprintf("%s term=%d last=%d commit=%d applied=%d",
+		s.record(Event{Kind: "state", Node: n.id, State: r, Text: fmt.Sprintf("%s term=%d last=%d commit=%d applied=%d",
 			r.Node.Role(), r.Node.Term(), r.Node.LastIndex(), r.Node.CommitIndex(), r.Applied)})
 	}
 }
