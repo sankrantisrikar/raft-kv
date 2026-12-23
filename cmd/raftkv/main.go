@@ -12,6 +12,7 @@ var commands = []struct {
 }{
 	{"serve", "run one node", runServe},
 	{"do", "run one operation: get k, put k v, append k v, cas k old new", runDo},
+	{"bench", "measure a real cluster on this machine", runBench},
 	{"sim", "run the simulator on one or many seeds", runSim},
 }
 
