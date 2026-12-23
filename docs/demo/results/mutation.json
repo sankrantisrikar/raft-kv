@@ -1,0 +1,243 @@
+{
+  "meta": {
+    "date": "2026-12-23T19:32:47Z",
+    "commit": "0af6b01",
+    "uncommitted_changes": false,
+    "cpu": "Apple M4",
+    "cores": 10,
+    "os": "darwin/arm64",
+    "go": "go1.27.5",
+    "load_average": "7.40 7.74 6.51"
+  },
+  "max_seeds": 20000,
+  "control": {
+    "name": "control: unchanged code",
+    "file": "",
+    "caught_by_simulator": false,
+    "runs": 20000,
+    "caught_by_unit_tests": false,
+    "seconds": 39.98240225
+  },
+  "mutants": [
+    {
+      "name": "vote without the log check",
+      "file": "raft/election.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "leader completeness",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.947532083
+    },
+    {
+      "name": "vote for two candidates in one term",
+      "file": "raft/election.go",
+      "caught_by_simulator": true,
+      "seed": 22,
+      "rule": "election safety",
+      "runs": 23,
+      "caught_by_unit_tests": true,
+      "seconds": 2.599606
+    },
+    {
+      "name": "win an election one vote short",
+      "file": "raft/election.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "election safety",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 3.05938025
+    },
+    {
+      "name": "do not store the vote",
+      "file": "raft/election.go",
+      "caught_by_simulator": true,
+      "seed": 756,
+      "rule": "election safety",
+      "runs": 756,
+      "caught_by_unit_tests": true,
+      "seconds": 4.418215584
+    },
+    {
+      "name": "new leader adds no empty entry",
+      "file": "raft/election.go",
+      "caught_by_simulator": true,
+      "seed": 3,
+      "rule": "recovery",
+      "runs": 7,
+      "caught_by_unit_tests": true,
+      "seconds": 2.636441333
+    },
+    {
+      "name": "new leader keeps old match indexes",
+      "file": "raft/election.go",
+      "caught_by_simulator": true,
+      "seed": 1201,
+      "rule": "recovery",
+      "runs": 1211,
+      "caught_by_unit_tests": false,
+      "seconds": 4.865550375
+    },
+    {
+      "name": "commit an old-term entry by counting",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 3172,
+      "rule": "state machine safety",
+      "runs": 3173,
+      "caught_by_unit_tests": true,
+      "seconds": 8.274286917
+    },
+    {
+      "name": "commit with one copy too few",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "state machine safety",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.798311666
+    },
+    {
+      "name": "accept entries without the previous-term check",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "state machine safety",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.740679042
+    },
+    {
+      "name": "follower commits past what the message proved",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 4,
+      "rule": "state machine safety",
+      "runs": 5,
+      "caught_by_unit_tests": true,
+      "seconds": 2.575707792
+    },
+    {
+      "name": "follower confirms its whole log",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 5,
+      "rule": "recovery",
+      "runs": 14,
+      "caught_by_unit_tests": true,
+      "seconds": 2.037407583
+    },
+    {
+      "name": "cut the log on every append",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "assertion",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.963525666
+    },
+    {
+      "name": "never back up after a rejection",
+      "file": "raft/replication.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "recovery",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.828261875
+    },
+    {
+      "name": "act on messages from old terms",
+      "file": "raft/node.go",
+      "caught_by_simulator": true,
+      "seed": 28,
+      "rule": "election safety",
+      "runs": 32,
+      "caught_by_unit_tests": true,
+      "seconds": 3.262341125
+    },
+    {
+      "name": "answer reads without asking a majority",
+      "file": "raft/read.go",
+      "caught_by_simulator": true,
+      "seed": 88,
+      "rule": "linearizability",
+      "runs": 100,
+      "caught_by_unit_tests": true,
+      "seconds": 3.322075875
+    },
+    {
+      "name": "read joins a round that already started",
+      "file": "raft/node.go",
+      "caught_by_simulator": true,
+      "seed": 42,
+      "rule": "linearizability",
+      "runs": 46,
+      "caught_by_unit_tests": true,
+      "seconds": 3.002144166
+    },
+    {
+      "name": "read before committing in the current term",
+      "file": "raft/read.go",
+      "caught_by_simulator": true,
+      "seed": 10,
+      "rule": "linearizability",
+      "runs": 11,
+      "caught_by_unit_tests": true,
+      "seconds": 2.904565291
+    },
+    {
+      "name": "never sync",
+      "file": "storage/wal.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "restart",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.877756792
+    },
+    {
+      "name": "send before the sync",
+      "file": "replica/replica.go",
+      "caught_by_simulator": true,
+      "seed": 35,
+      "rule": "recovery",
+      "runs": 41,
+      "caught_by_unit_tests": true,
+      "seconds": 2.7368230000000002
+    },
+    {
+      "name": "leave a torn frame in the file",
+      "file": "storage/wal.go",
+      "caught_by_simulator": true,
+      "seed": 4,
+      "rule": "restart",
+      "runs": 6,
+      "caught_by_unit_tests": true,
+      "seconds": 2.445918417
+    },
+    {
+      "name": "answer a write that another entry replaced",
+      "file": "replica/replica.go",
+      "caught_by_simulator": true,
+      "seed": 1547,
+      "rule": "linearizability",
+      "runs": 1548,
+      "caught_by_unit_tests": true,
+      "seconds": 4.737331542
+    },
+    {
+      "name": "apply a retried command twice",
+      "file": "kv/kv.go",
+      "caught_by_simulator": true,
+      "seed": 1,
+      "rule": "linearizability",
+      "runs": 3,
+      "caught_by_unit_tests": true,
+      "seconds": 2.1996005
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "date": "2026-12-23T19:31:26Z",
+    "commit": "f613394",
+    "uncommitted_changes": false,
+    "cpu": "Apple M4",
+    "cores": 10,
+    "os": "darwin/arm64",
+    "go": "go1.27.5",
+    "load_average": "8.89 7.92 6.44"
+  },
+  "first_seed": 1,
+  "runs": 100000,
+  "seconds": 166.080359542,
+  "total": {
+    "steps": 209770773,
+    "messages": 103298030,
+    "dropped": 13304026,
+    "duplicated": 8189829,
+    "crashes": 752810,
+    "crashes_mid_io": 478251,
+    "partitions": 952004,
+    "pauses": 274353,
+    "leaders": 542982,
+    "committed": 4168538,
+    "overwritten": 165122,
+    "answered": 5638866,
+    "unknown": 324723,
+    "undecided": 0
+  },
+  "failures": []
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mode" content="replay">
+<title>raft-kv: watch a cluster agree</title>
+<meta name="description" content="A key-value store that survives crashes and network splits, shown moment by moment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3h14M1 8h14M1 13h14' stroke='%23315f9b' stroke-width='2'/%3E%3Cpath d='M5 8h7' stroke='%23b4531a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="replay-notice" id="replay-notice" hidden></p>
+<header>
+  <h1>raft-kv</h1>
+  <p>A key-value store on several nodes. It keeps every confirmed write when nodes crash or the network splits.</p>
+</header>
+<main>
+  <section class="guide" aria-labelledby="step-title">
+    <div aria-live="polite">
+      <p class="step" id="step-count">Loading</p>
+      <h2 id="step-title">Loading the recorded run</h2>
+      <p id="step-text"></p>
+    </div>
+    <div class="buttons">
+      <button id="back" type="button">Back</button>
+      <button id="next" type="button" class="primary" disabled>Next</button>
+    </div>
+  </section>
+  <p class="error" id="error" role="alert" hidden></p>
+
+  <section id="run" aria-label="The run over time">
+    <div class="bar">
+      <div class="tabs" role="group" aria-label="Which run to show">
+        <button id="tab-simulation" type="button" aria-pressed="true">Simulated faults</button>
+        <button id="tab-cluster" type="button" aria-pressed="false">Real cluster</button>
+      </div>
+      <form id="seed-form">
+        <label for="seed">Random faults from seed</label>
+        <input id="seed" inputmode="numeric" pattern="[0-9]{1,15}" value="42" required>
+        <button type="submit">Run</button>
+      </form>
+      <div id="cluster-buttons" hidden>
+        <button type="button" data-action="write">Write a value</button>
+        <button type="button" data-action="kill">Kill the leader</button>
+        <button type="button" data-action="restart">Restart stopped nodes</button>
+      </div>
+    </div>
+    <svg id="timeline" role="img" aria-label="One lane per node. The band shows who leads which term."></svg>
+    <input id="time" type="range" min="0" max="1000" value="0" step="1" aria-label="Moment in the run">
+    <div class="scrub">
+      <button id="play" type="button">Play</button>
+      <output id="clock" for="time">0 ms</output>
+    <ul class="legend" aria-label="Legend">
+      <li><i class="k-leader"></i>leader (number = term)</li>
+      <li><i class="k-candidate"></i>asks for votes</li>
+      <li><i class="k-follower"></i>follower</li>
+      <li><i class="k-down"></i>down</li>
+      <li class="only-sim"><i class="k-lost">×</i>message lost</li>
+    </ul>
+    </div>
+    <p class="source" id="source"></p>
+  </section>
+
+  <div class="columns">
+    <section aria-labelledby="logs-title">
+      <h2 id="logs-title">The logs at this moment</h2>
+      <p class="note" id="log-note"></p>
+      <table id="logs"></table>
+      <p class="note"><span class="sample committed">✓ committed</span> <span class="sample open">not committed: may still be replaced</span></p>
+    </section>
+    <section aria-labelledby="events-title">
+      <h2 id="events-title">What happened so far</h2>
+      <ol id="events"></ol>
+    </section>
+  </div>
+
+  <section id="results" aria-labelledby="results-title">
+    <h2 id="results-title">What was checked</h2>
+    <dl id="facts"></dl>
+    <details>
+      <summary>The deliberate bugs, and what caught them</summary>
+      <div class="scroll"><table id="mutants"></table></div>
+    </details>
+  </section>
+</main>
+<footer>The simulator, the page's real cluster and the tests run the same consensus code. This is a learning project, not a production database.</footer>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
