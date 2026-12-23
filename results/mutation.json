@@ -1,22 +1,22 @@
 {
   "meta": {
-    "date": "2026-12-23T19:24:17Z",
-    "commit": "dcd1ad8",
-    "uncommitted_changes": true,
+    "date": "2026-12-23T19:32:47Z",
+    "commit": "0af6b01",
+    "uncommitted_changes": false,
     "cpu": "Apple M4",
     "cores": 10,
     "os": "darwin/arm64",
     "go": "go1.27.5",
-    "load_average": "4.86 4.40 4.57"
+    "load_average": "7.40 7.74 6.51"
   },
-  "max_seeds": 8000,
+  "max_seeds": 20000,
   "control": {
     "name": "control: unchanged code",
     "file": "",
     "caught_by_simulator": false,
-    "runs": 8000,
+    "runs": 20000,
     "caught_by_unit_tests": false,
-    "seconds": 12.65261025
+    "seconds": 39.98240225
   },
   "mutants": [
     {
@@ -27,7 +27,7 @@
       "rule": "leader completeness",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 1.7703112920000001
+      "seconds": 2.947532083
     },
     {
       "name": "vote for two candidates in one term",
@@ -37,7 +37,7 @@
       "rule": "election safety",
       "runs": 23,
       "caught_by_unit_tests": true,
-      "seconds": 2.432346166
+      "seconds": 2.599606
     },
     {
       "name": "win an election one vote short",
@@ -47,7 +47,7 @@
       "rule": "election safety",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 2.47675775
+      "seconds": 3.05938025
     },
     {
       "name": "do not store the vote",
@@ -57,7 +57,7 @@
       "rule": "election safety",
       "runs": 756,
       "caught_by_unit_tests": true,
-      "seconds": 3.866493042
+      "seconds": 4.418215584
     },
     {
       "name": "new leader adds no empty entry",
@@ -67,7 +67,7 @@
       "rule": "recovery",
       "runs": 7,
       "caught_by_unit_tests": true,
-      "seconds": 2.999570125
+      "seconds": 2.636441333
     },
     {
       "name": "new leader keeps old match indexes",
@@ -75,9 +75,9 @@
       "caught_by_simulator": true,
       "seed": 1201,
       "rule": "recovery",
-      "runs": 1213,
+      "runs": 1211,
       "caught_by_unit_tests": false,
-      "seconds": 4.674188792
+      "seconds": 4.865550375
     },
     {
       "name": "commit an old-term entry by counting",
@@ -87,7 +87,7 @@
       "rule": "state machine safety",
       "runs": 3173,
       "caught_by_unit_tests": true,
-      "seconds": 8.118592209
+      "seconds": 8.274286917
     },
     {
       "name": "commit with one copy too few",
@@ -97,7 +97,7 @@
       "rule": "state machine safety",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 2.828216125
+      "seconds": 2.798311666
     },
     {
       "name": "accept entries without the previous-term check",
@@ -107,7 +107,7 @@
       "rule": "state machine safety",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 3.01161475
+      "seconds": 2.740679042
     },
     {
       "name": "follower commits past what the message proved",
@@ -115,9 +115,9 @@
       "caught_by_simulator": true,
       "seed": 4,
       "rule": "state machine safety",
-      "runs": 6,
+      "runs": 5,
       "caught_by_unit_tests": true,
-      "seconds": 2.95963275
+      "seconds": 2.575707792
     },
     {
       "name": "follower confirms its whole log",
@@ -127,7 +127,7 @@
       "rule": "recovery",
       "runs": 14,
       "caught_by_unit_tests": true,
-      "seconds": 2.655584209
+      "seconds": 2.037407583
     },
     {
       "name": "cut the log on every append",
@@ -137,7 +137,7 @@
       "rule": "assertion",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 2.994007042
+      "seconds": 2.963525666
     },
     {
       "name": "never back up after a rejection",
@@ -147,7 +147,7 @@
       "rule": "recovery",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 2.859358791
+      "seconds": 2.828261875
     },
     {
       "name": "act on messages from old terms",
@@ -157,7 +157,7 @@
       "rule": "election safety",
       "runs": 32,
       "caught_by_unit_tests": true,
-      "seconds": 2.833075
+      "seconds": 3.262341125
     },
     {
       "name": "answer reads without asking a majority",
@@ -167,7 +167,7 @@
       "rule": "linearizability",
       "runs": 100,
       "caught_by_unit_tests": true,
-      "seconds": 2.893255042
+      "seconds": 3.322075875
     },
     {
       "name": "read joins a round that already started",
@@ -177,7 +177,7 @@
       "rule": "linearizability",
       "runs": 46,
       "caught_by_unit_tests": true,
-      "seconds": 3.259145667
+      "seconds": 3.002144166
     },
     {
       "name": "read before committing in the current term",
@@ -187,7 +187,7 @@
       "rule": "linearizability",
       "runs": 11,
       "caught_by_unit_tests": true,
-      "seconds": 2.930795916
+      "seconds": 2.904565291
     },
     {
       "name": "never sync",
@@ -197,7 +197,7 @@
       "rule": "restart",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 2.72775275
+      "seconds": 2.877756792
     },
     {
       "name": "send before the sync",
@@ -205,9 +205,9 @@
       "caught_by_simulator": true,
       "seed": 35,
       "rule": "recovery",
-      "runs": 42,
+      "runs": 41,
       "caught_by_unit_tests": true,
-      "seconds": 2.8861322080000003
+      "seconds": 2.7368230000000002
     },
     {
       "name": "leave a torn frame in the file",
@@ -217,7 +217,7 @@
       "rule": "restart",
       "runs": 6,
       "caught_by_unit_tests": true,
-      "seconds": 2.57267925
+      "seconds": 2.445918417
     },
     {
       "name": "answer a write that another entry replaced",
@@ -227,7 +227,7 @@
       "rule": "linearizability",
       "runs": 1548,
       "caught_by_unit_tests": true,
-      "seconds": 5.305052833
+      "seconds": 4.737331542
     },
     {
       "name": "apply a retried command twice",
@@ -237,7 +237,7 @@
       "rule": "linearizability",
       "runs": 3,
       "caught_by_unit_tests": true,
-      "seconds": 2.571813584
+      "seconds": 2.1996005
     }
   ]
 }

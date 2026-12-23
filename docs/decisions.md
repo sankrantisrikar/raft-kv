@@ -34,6 +34,11 @@ Because of that rule, one test process can run a whole cluster in one goroutine 
 9. **A disk error stops the node.** After a failed sync the state of the file is unknown, so it does not retry.
 10. **Mutation check by source overlay.** Deliberate bugs are text patches applied with `go build -overlay`. The core has no test switches.
 
+11. **The simulated clients and nodes are sometimes slow.** Added during the build, because one deliberate bug survived without it. See [bugs-found.md](bugs-found.md).
+12. **JSON lines for clients, gob between nodes.** Clients can be written in any language or typed by hand. Nodes are always this program, so the standard library's binary format is enough.
+13. **One page, one view.** A simulated run and the real cluster use the same picture. The page has no build step and no library.
+14. **Speed was not tuned after measuring.** Three nodes on one drive are slow, because each write waits for several syncs in a row. Sending while the leader syncs would help and is correct if the leader counts itself later. It was left out to keep rule 1 simple.
+
 ## Supported fault model
 
 Message loss, duplication, delay and reordering. Partitions, including one-way ones. Process crash at any point, including between a write and its sync. Loss or tearing of bytes that were not synced. Restart with the same disk.
