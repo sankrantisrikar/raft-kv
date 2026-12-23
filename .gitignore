@@ -1,0 +1,8 @@
+/bin/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.test
+*.prof
+/data/
