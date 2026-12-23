@@ -40,6 +40,8 @@ After every batch that a node handles, these are checked:
 
 At the end of each run: linearizability of all client answers (with [Porcupine](https://github.com/anishathalye/porcupine)), equal data on all nodes, and recovery. A write without an answer may count at any later time or never.
 
+The same 100,000 seeds were also run once in a Linux container (arm64, 2 cores). Every count in the table was the same.
+
 No violation in these runs is evidence, not a proof. The runs are random samples.
 
 ## 2. Deliberate bugs

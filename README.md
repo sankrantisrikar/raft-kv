@@ -14,7 +14,7 @@ cd raft-kv
 make demo
 ```
 
-Needs Go 1.27. Tested with Go 1.27.5 on macOS. No account, no key, no other service. It starts three node processes and opens a page.
+Needs Go 1.27. Tested on macOS with Go 1.27.5. The Go tests, the bug check and the simulator also passed in a Linux container (arm64). The page was not tried on Linux. No account, no key, no other service. It starts three node processes and opens a page.
 
 ## The problem
 
